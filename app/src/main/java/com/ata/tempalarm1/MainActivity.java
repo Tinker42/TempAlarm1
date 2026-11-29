@@ -236,6 +236,8 @@ public class MainActivity extends AppCompatActivity {
                         mWorkManager.getWorkInfosByTagLiveData("MainActivity").removeObservers(MainActivity.this);
                         /*NotificationCompat.Builder mBuilder= new NotificationCompat.Builder(this);*/
 
+                        // This code triggers alarm while app is open
+                        // from here
                         String alarmText = mainViewModel.compare(weatherInfo.getCurrent().getTempF());//,weatherInfo.getCurrent().getLastUpdated());//runs compare of list vs current and returns notification string
 
                         //tryout
@@ -264,7 +266,8 @@ public class MainActivity extends AppCompatActivity {
                             Log.e("post2", workInfo.getState().toString());
                             //
 
-                        }//to here
+                        }
+                        // to here
 
                     });
                     break;

@@ -8,6 +8,12 @@ The user can also set active times for the app stay alert and inactive times for
 I hope to add warnings for emergencies and a Celsius option.
 
 TODO:
- - Fix Log.e calls to be accurately logged as info, warning or actual error.
- - Test if alarm actually works
+ - Implement / update alarm code. (currently commented out)
+   - Issue: while in weather worker, unable to access the list of alarms
+     - cannot check existing "mainViewModel" object
+     - checking database seems to not work either...
+   - Need to research about how database access works.
  - app not able to send the alarm when app is closed/not-open (may not be an issue anymore, need to test)
+   - This is because the alarm logic is inside MainActivity.java on line 240.
+   - Logic should be inside the WeatherWorker.java on line 236 so that it runs without reliance on app being open.
+ - Fix Log.e calls to be accurately logged as info, warning or actual error.

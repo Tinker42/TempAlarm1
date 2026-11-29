@@ -61,7 +61,7 @@ public class MainViewModel extends ViewModel {
         return true;
     }
 
-    String compare (double currTemp){//,String LastTime){
+    public String compare(double currTemp){//,String LastTime){
         List<Alarm> currList = ListOfAlarms.getValue();
         int h=0;
 

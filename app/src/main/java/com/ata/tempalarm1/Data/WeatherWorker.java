@@ -76,17 +76,17 @@ public class WeatherWorker extends Worker {
         }
 
         GetDataService service = APIClient.getRetrofit().create(GetDataService.class);
-//        Database = Room.databaseBuilder(getApplicationContext(), MainDB.class, "userAlarms")
-//                .allowMainThreadQueries()
-//                .build();
-//        ListDAO listDAO = Database.listDAO();
-//        ///data/data/com.ata.tempalarm1/databases
-//        //ListOfAlarms= getApplicationContext().getDatabasePath();
-//        ListOfAlarms= listDAO.getAllAlarms();
-//        List<Alarm> currList = ListOfAlarms.getValue();
-//        Log.e("LocationGot", "listDAO?: "+listDAO );
-//        Log.e("LocationGot", "ListOfAlarms?: "+ListOfAlarms );
-//        Log.e("LocationGot", "currList?: "+currList );
+        // MainDB Database = Room.databaseBuilder(getApplicationContext(), MainDB.class, "userAlarms")
+        //         .allowMainThreadQueries()
+        //         .build();
+        // ListDAO listDAO = Database.listDAO();
+        // ///data/data/com.ata.tempalarm1/databases
+        // //ListOfAlarms= getApplicationContext().getDatabasePath();
+        // LiveData<List<Alarm>> ListOfAlarms = listDAO.getAllAlarms();
+        // List<Alarm> currList = ListOfAlarms.getValue();
+        // Log.e("LocationGot", "listDAO?: "+listDAO );
+        // Log.e("LocationGot", "ListOfAlarms?: "+ListOfAlarms );
+        // Log.e("LocationGot", "currList?: "+currList );
 
         //getting the Retrofit instance and telling it to create a service that specifies what the call will be
         FusedLocationProviderClient fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(getApplicationContext());
@@ -225,15 +225,15 @@ public class WeatherWorker extends Worker {
             Log.i("LocationGot", "Sample Time: "+response.body().getCurrent().getLastUpdated());
 
             if (response.isSuccessful() && response.body() != null && response.body().getCurrent().getTempF() != null){
-                Data output = new Data.Builder().putDouble("temperature",response.body().getCurrent().getTempF()).build();
-
-                //trying
+                //Data output = new Data.Builder().putDouble("temperature",currTemp).build(); // dead code???
                 double currTemp = response.body().getCurrent().getTempF();
                 Log.i("LocationGot", "Temperature: "+currTemp);
 
                 //save currTemp to sharedPref as "LastTemp"
                 sharedPref.edit().putString("LastTemp", Double.toString(currTemp)).apply();
 
+                // This code triggers alarm while app is open AND closed
+                // from here
 //                String alarmText = "";
 //                        //mainViewModel.compare(response.body().getCurrent().getTempF());//,weatherInfo.getCurrent().getLastUpdated());//runs compare of list vs current and returns notification string
 //
@@ -270,7 +270,8 @@ public class WeatherWorker extends Worker {
 //
 //                    alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime(), alarmIntent);
 //                }
-//                //
+                // to here
+
 
                 outputObservable.postValue(response.body());
 
