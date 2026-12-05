@@ -17,30 +17,20 @@ import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.room.Database;
 import androidx.room.Room;
-import androidx.work.Data;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
 import com.ata.tempalarm1.AlarmReceiver;
-import com.ata.tempalarm1.MainActivity;
-import com.ata.tempalarm1.Data.Alarm;
-import com.ata.tempalarm1.Data.GetDataService;
-import com.ata.tempalarm1.Data.ListDAO;
-import com.ata.tempalarm1.Data.MainDB;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.tasks.OnSuccessListener;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import retrofit2.Call;
-import retrofit2.Callback;
 import retrofit2.Response;
 
 public class WeatherWorker extends Worker {
@@ -54,7 +44,7 @@ public class WeatherWorker extends Worker {
     }
 
     public native String getAPIKey();
-//    private MainDB Database;
+    private MainDB Database;
 //    private LiveData<List<Alarm>> ListOfAlarms;
 
     public static MutableLiveData<WeatherInfo> outputObservable = new MutableLiveData();
@@ -63,6 +53,21 @@ public class WeatherWorker extends Worker {
         super(context, workerParams);
 
     }
+
+    void updateAlarm(Context context, Alarm updatedAlarm) {
+        try {
+            //executor, Observable, Coroutine
+            Database = Room.databaseBuilder(context, MainDB.class, "userAlarms")
+                    .allowMainThreadQueries()
+                    .build();
+        }catch (Exception FailedToBuild){
+            //return false;
+        }
+        ListDAO listDAO = Database.listDAO();
+
+        listDAO.Update(updatedAlarm);
+    }
+
     private final String WEATHWORK = "WeatherWorker";
 
     @NonNull
@@ -76,17 +81,6 @@ public class WeatherWorker extends Worker {
         }
 
         GetDataService service = APIClient.getRetrofit().create(GetDataService.class);
-        // MainDB Database = Room.databaseBuilder(getApplicationContext(), MainDB.class, "userAlarms")
-        //         .allowMainThreadQueries()
-        //         .build();
-        // ListDAO listDAO = Database.listDAO();
-        // ///data/data/com.ata.tempalarm1/databases
-        // //ListOfAlarms= getApplicationContext().getDatabasePath();
-        // LiveData<List<Alarm>> ListOfAlarms = listDAO.getAllAlarms();
-        // List<Alarm> currList = ListOfAlarms.getValue();
-        // Log.e("LocationGot", "listDAO?: "+listDAO );
-        // Log.e("LocationGot", "ListOfAlarms?: "+ListOfAlarms );
-        // Log.e("LocationGot", "currList?: "+currList );
 
         //getting the Retrofit instance and telling it to create a service that specifies what the call will be
         FusedLocationProviderClient fusedLocationProviderClient = LocationServices.getFusedLocationProviderClient(getApplicationContext());
@@ -98,7 +92,7 @@ public class WeatherWorker extends Worker {
         } catch (InterruptedException e) {
             e.printStackTrace();
         }*/
-        Log.i("LocationGot", "UseGPS: "+sharedPref.getBoolean("UseGPS", false) );
+        Log.d(WEATHWORK, "LocationGot UseGPS: "+sharedPref.getBoolean("UseGPS", false) );
         if (!sharedPref.getBoolean("UseGPS", false)) {
             /*try {
                 Thread.sleep(2);
@@ -138,8 +132,8 @@ public class WeatherWorker extends Worker {
                         } catch (InterruptedException e) {
                             e.printStackTrace();
                         }*/
-                        Log.i("LocationGot", "Lat: "+Double.toString(location.getLatitude()) );
-                        Log.i("LocationGot", "Long: "+Double.toString(location.getLongitude()) );
+                        Log.d(WEATHWORK, "LocationGot Lat: "+Double.toString(location.getLatitude()) );
+                        Log.d(WEATHWORK, "LocationGot Long: "+Double.toString(location.getLongitude()) );
 
 
                         Log.d(WEATHWORK, "Setup API call with GPS");
@@ -162,9 +156,9 @@ public class WeatherWorker extends Worker {
         try{
 
 
-            Log.i("CurrTime", "C: HHmm: "+ LocalDateTime.now().format(DateTimeFormatter.ofPattern("HHmm")) );
-            Log.i("CurrTime", "W: HHmm: "+ sharedPref.getInt("WakeTime",1000) );
-            Log.i("CurrTime", "S: HHmm: "+ sharedPref.getInt("SleepTime",2000) );
+            Log.d(WEATHWORK, "CurrTime C: HHmm: "+ LocalDateTime.now().format(DateTimeFormatter.ofPattern("HHmm")) );
+            Log.d(WEATHWORK, "CurrTime W: HHmm: "+ sharedPref.getInt("WakeTime",1000) );
+            Log.d(WEATHWORK, "CurrTime S: HHmm: "+ sharedPref.getInt("SleepTime",2000) );
 
             int currTime= Integer.parseInt(LocalDateTime.now().format(DateTimeFormatter.ofPattern("HHmm")));
             int wakeTime= sharedPref.getInt("WakeTime",1000);
@@ -173,23 +167,23 @@ public class WeatherWorker extends Worker {
 
             if( currTime < wakeTime || currTime > sleepTime){
 
-                //Log.e("CurrTime", "Wms: "+ (milToMS(wakeTime)) );
-                //Log.e("CurrTime", "Cms: "+ (milToMS(currTime)) );
+                //Log.d(WEATHWORK, "CurrTime Wms: "+ (milToMS(wakeTime)) );
+                //Log.d(WEATHWORK, "CurrTime Cms: "+ (milToMS(currTime)) );
 
-                //Log.e("CurrTime", "Wms+24h: "+ ((milToMS(wakeTime))+86400000) );
-                //Log.e("CurrTime", "Cms%24h: "+ ((milToMS(currTime))%86400000) );
+                //Log.d(WEATHWORK, "CurrTime Wms+24h: "+ ((milToMS(wakeTime))+86400000) );
+                //Log.d(WEATHWORK, "CurrTime Cms%24h: "+ ((milToMS(currTime))%86400000) );
 
-                //Log.e("CurrTime", "Dif:    "+ ((((milToMS(wakeTime))+86400000)-((milToMS(currTime))%86400000))%86400000) );
+                //Log.d(WEATHWORK, "CurrTime Dif:    "+ ((((milToMS(wakeTime))+86400000)-((milToMS(currTime))%86400000))%86400000) );
                 //900 +2400 = 3300  2300%2400 =2300 3300-2300= 1000
                 //900 +2400 = 3300  100%2400 =100 3300-100= 32000%2400 = 800
 
 
                 waitTime= ((((milToMS(wakeTime)+86400000)-milToMS(currTime))%86400000)%86400000);
-                Log.e("CurrTime", "WT: "+ (waitTime) );
-                //Log.e("CurrTime", "WTmin: "+ ((waitTime/60000)%60) );
-                //Log.e("CurrTime", "WTh: "+ ((waitTime/60000-((waitTime/60000)%60))/.6) );
-                //Log.e("CurrTime", "M: HHmm: "+ (wakeTime) );
-                Log.e("CurrTime", "A: HHmm: "+ ( (waitTime/60000-((waitTime/60000)%60))/.6+(waitTime/60000)%60 ) );
+                Log.d(WEATHWORK, "CurrTime WT: "+ (waitTime) );
+                //Log.d(WEATHWORK, "CurrTime WTmin: "+ ((waitTime/60000)%60) );
+                //Log.d(WEATHWORK, "CurrTime WTh: "+ ((waitTime/60000-((waitTime/60000)%60))/.6) );
+                //Log.d(WEATHWORK, "CurrTime M: HHmm: "+ (wakeTime) );
+                Log.d(WEATHWORK, "CurrTime A: HHmm: "+ ( (waitTime/60000-((waitTime/60000)%60))/.6+(waitTime/60000)%60 ) );
                 Thread.sleep( waitTime );
             }
 
@@ -216,60 +210,116 @@ public class WeatherWorker extends Worker {
                 e.printStackTrace();
             }*/
             if (!response.isSuccessful()) {
-                Log.e("APICall", "API call Failed with code: " + response.code());
+                Log.e(WEATHWORK, "API call Failed with code: " + response.code());
                 return Result.failure();
             }
-            Log.i("APICall", "API call Success");
-            Log.i("LocationGot", "ZipIn: "+Integer.toString(sharedPref.getInt("Zipcode", 95928)));
-            Log.i("LocationGot", "Town: "+response.body().getLocation().getName());
-            Log.i("LocationGot", "Sample Time: "+response.body().getCurrent().getLastUpdated());
+            Log.d(WEATHWORK, "API call Success");
+            Log.d(WEATHWORK, "ZipIn: "+Integer.toString(sharedPref.getInt("Zipcode", 95928)));
+            Log.d(WEATHWORK, "Town: "+response.body().getLocation().getName());
+            Log.d(WEATHWORK, "Sample Time: "+response.body().getCurrent().getLastUpdated());
 
             if (response.isSuccessful() && response.body() != null && response.body().getCurrent().getTempF() != null){
                 //Data output = new Data.Builder().putDouble("temperature",currTemp).build(); // dead code???
                 double currTemp = response.body().getCurrent().getTempF();
-                Log.i("LocationGot", "Temperature: "+currTemp);
+                Log.d(WEATHWORK, "CurrTemp: "+currTemp);
 
                 //save currTemp to sharedPref as "LastTemp"
                 sharedPref.edit().putString("LastTemp", Double.toString(currTemp)).apply();
 
+
+                // Here 2 Start
+                // This code shows how to get the application context database
+                // Then print out alarm data from our list of alarms.
+                try {
+                    //executor, Observable, Coroutine
+                    Database = Room.databaseBuilder(getApplicationContext(), MainDB.class, "userAlarms")
+                            .allowMainThreadQueries()
+                            .build();
+                }catch (Exception FailedToBuild){
+                    //return false;
+                }
+                ListDAO listDAO = Database.listDAO();
+
+                // Get Alarm list COPY (not live)
+                List<Alarm> currList = listDAO.getAllAlarmsList();
+
+                // Get Alarm list Live (CRASHES)
+//                LiveData<List<Alarm>> ListOfAlarms = listDAO.getAllAlarms();
+//                List<Alarm> currList = ListOfAlarms.getValue();
+                // Log.d(WEATHWORK, "ListOfAlarms?: "+ListOfAlarms );
+                // Log.d(WEATHWORK, "currList?: "+currList );
+
+                // Here 2 End
+
+
+
+
                 // This code triggers alarm while app is open AND closed
                 // from here
-//                String alarmText = "";
-//                        //mainViewModel.compare(response.body().getCurrent().getTempF());//,weatherInfo.getCurrent().getLastUpdated());//runs compare of list vs current and returns notification string
-//
-//                for(Alarm alarm:currList) {
-//                    Log.e("LocationGot", "alarm.getTemperature(): "+alarm.getTemperature() );
-//                    if(alarm.getHighOrLow() == 0) {//is hotter?
-//                        if(alarm.getTemperature() <= currTemp) {
-//                            //call alarm with: currTemp" has exceeded "alarm.getTemperature()
-//                            //alarm.setHighOrLow(1);
-//                            //swap those of HOL 0 below to 1
-//                            alarmText = "The current Temperature of "+currTemp+"℉ has exceeded your monitored Temp of "+alarm.getTemperature()+"℉";// "+LastTime;
-//                        }
-//                    }else{
-//                        if(alarm.getTemperature() >= currTemp) {//is colder?
-//                            //call alarm with: currTemp" has fallen below "alarm.getTemperature()
-//                            //alarm.setHighOrLow(0);
-//                            //swap those of HOL 1 above to 0
-//                            alarmText = "The current Temperature of "+currTemp+"℉ has fallen below your monitored Temp of "+alarm.getTemperature()+"℉";
-//                        }
-//                    }
-//                }
-//
-//                if(!alarmText.isEmpty()) {
-//                    AlarmManager alarmManager = (AlarmManager) getApplicationContext().getSystemService(ALARM_SERVICE);//getting default alarm service
-//
-//                    Intent alarmReceiverIntent = new Intent(getApplicationContext(), AlarmReceiver.class);
-//                    alarmReceiverIntent.putExtra("alarmText", alarmText);
-//
-//                    PendingIntent alarmIntent = PendingIntent.getBroadcast(getApplicationContext(),
-//                            1
-//                            , alarmReceiverIntent
-//                            , PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-//                    );//breaking here//fixed
-//
-//                    alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime(), alarmIntent);
-//                }
+
+                //this line will not work because cannot access mainViewModel.
+                //String alarmText = mainViewModel.compare(response.body().getCurrent().getTempF());//,weatherInfo.getCurrent().getLastUpdated());//runs compare of list vs current and returns notification string
+
+                Log.d(WEATHWORK, "Comparing to Alarms");
+                String alarmText = "";
+                int alarmTemp;
+                int alarmHighOrLow;
+                boolean extremeHighFlipped = false;
+                for(Alarm alarm:currList) {
+                    alarmTemp = alarm.getTemperature();
+                    alarmHighOrLow = alarm.getHighOrLow();
+                    Log.d(WEATHWORK, "Alarm - Temp: "+alarmTemp+" | HighOrLow: "+alarmHighOrLow);
+                    if(alarm.getHighOrLow() == 0) {//is hotter?
+                        if(alarmTemp <= currTemp) {
+                            //call alarm with: currTemp" has exceeded "alarmTemp
+                            alarm.setHighOrLow(1);
+                            Log.d(WEATHWORK, "Alarm - Temp: "+alarmTemp+" | FLIPPED TO : "+alarm.getHighOrLow());
+
+                            //swap those of HOL 0 below to 1
+                            if(!extremeHighFlipped) {//is highest temp already seen
+                                extremeHighFlipped = true;
+                                alarmText = "The current Temperature of "+currTemp+"℉ has exceeded your monitored Temp of "+alarmTemp+"℉";// "+LastTime;
+                            }
+                        }
+                    }else{
+                        if(alarmTemp >= currTemp) {//is colder?
+                            //call alarm with: currTemp" has fallen below "alarmTemp
+                            alarm.setHighOrLow(0);
+                            Log.d(WEATHWORK, "Alarm - Temp: "+alarmTemp+" | FLIPPED TO : "+alarm.getHighOrLow());
+                            //swap those of HOL 1 above to 0
+                            alarmText = "The current Temperature of "+currTemp+"℉ has fallen below your monitored Temp of "+alarmTemp+"℉";
+                        }
+                    }
+                }
+                Log.d(WEATHWORK, "Done comparing to Alarms (most extreme reported)");
+                Log.d(WEATHWORK, "Alarm Text: \"" + alarmText + "\"");
+
+
+                Log.d(WEATHWORK, "Update database with new alarms");
+                for(Alarm alarm:currList) {
+                    alarmTemp = alarm.getTemperature();
+                    alarmHighOrLow = alarm.getHighOrLow();
+                    Log.d(WEATHWORK, "Alarm - Temp: "+alarmTemp+" | HighOrLow: "+alarmHighOrLow);
+                    updateAlarm(getApplicationContext(), alarm);
+                }
+                Log.d(WEATHWORK, "Done updating database with new alarms");
+
+
+                Log.d(WEATHWORK, "Now do alarm");
+                if(!alarmText.isEmpty()) {
+                    AlarmManager alarmManager = (AlarmManager) getApplicationContext().getSystemService(ALARM_SERVICE);//getting default alarm service
+
+                    Intent alarmReceiverIntent = new Intent(getApplicationContext(), AlarmReceiver.class);
+                    alarmReceiverIntent.putExtra("alarmText", alarmText);
+
+                    PendingIntent alarmIntent = PendingIntent.getBroadcast(getApplicationContext(),
+                            1
+                            , alarmReceiverIntent
+                            , PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                    );//breaking here//fixed
+
+                    alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime(), alarmIntent);
+                }
                 // to here
 
 

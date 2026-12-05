@@ -236,38 +236,38 @@ public class MainActivity extends AppCompatActivity {
                         mWorkManager.getWorkInfosByTagLiveData("MainActivity").removeObservers(MainActivity.this);
                         /*NotificationCompat.Builder mBuilder= new NotificationCompat.Builder(this);*/
 
-                        // This code triggers alarm while app is open
-                        // from here
-                        String alarmText = mainViewModel.compare(weatherInfo.getCurrent().getTempF());//,weatherInfo.getCurrent().getLastUpdated());//runs compare of list vs current and returns notification string
+                        // // This code triggers alarm while app is open
+                        // // from here
+                        // String alarmText = mainViewModel.compare(weatherInfo.getCurrent().getTempF());//,weatherInfo.getCurrent().getLastUpdated());//runs compare of list vs current and returns notification string
 
-                        //tryout
-                        if(!alarmText.isEmpty()){
-                            AlarmManager alarmManager= (AlarmManager) getSystemService(ALARM_SERVICE);//getting default alarm service
-                            //if(alarmManager.canScheduleExactAlarms()){}
-                            Intent alarmReceiverIntent = new Intent(MainActivity.this,AlarmReceiver.class);
-                            alarmReceiverIntent.putExtra("alarmText",alarmText);
-                            //___________________________________________
+                        // //tryout
+                        // if(!alarmText.isEmpty()){
+                        //     AlarmManager alarmManager= (AlarmManager) getSystemService(ALARM_SERVICE);//getting default alarm service
+                        //     //if(alarmManager.canScheduleExactAlarms()){}
+                        //     Intent alarmReceiverIntent = new Intent(MainActivity.this,AlarmReceiver.class);
+                        //     alarmReceiverIntent.putExtra("alarmText",alarmText);
+                        //     //___________________________________________
 
-                            //___________________________________________
-                            Log.e("pre1", workInfo.getState().toString());
-                            PendingIntent alarmIntent= PendingIntent.getBroadcast(this,
-                                    1
-                                    //(int)System.currentTimeMillis()
-                                    ,alarmReceiverIntent,
-                                    //PendingIntent.FLAG_IMMUTABLE|
-                                     PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE//missing mutability?
-                                    );//breaking here//fixed
+                        //     //___________________________________________
+                        //     Log.e("pre1", workInfo.getState().toString());
+                        //     PendingIntent alarmIntent= PendingIntent.getBroadcast(this,
+                        //             1
+                        //             //(int)System.currentTimeMillis()
+                        //             ,alarmReceiverIntent,
+                        //             //PendingIntent.FLAG_IMMUTABLE|
+                        //              PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE//missing mutability?
+                        //             );//breaking here//fixed
 
 
-                            Log.e("post1", workInfo.getState().toString());
+                        //     Log.e("post1", workInfo.getState().toString());
 
-                            Log.e("pre2", workInfo.getState().toString());
-                            alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime(),alarmIntent);
-                            Log.e("post2", workInfo.getState().toString());
-                            //
+                        //     Log.e("pre2", workInfo.getState().toString());
+                        //     alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime(),alarmIntent);
+                        //     Log.e("post2", workInfo.getState().toString());
+                        //     //
 
-                        }
-                        // to here
+                        // }
+                        // // to here
 
                     });
                     break;
