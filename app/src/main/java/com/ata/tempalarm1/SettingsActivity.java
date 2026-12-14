@@ -1,7 +1,9 @@
 package com.ata.tempalarm1;
 
 import android.Manifest;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.PersistableBundle;
@@ -14,9 +16,13 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.room.Room;
 
+import com.ata.tempalarm1.Data.MainDB;
 import com.ata.tempalarm1.databinding.ActivityMainBinding;
 import com.ata.tempalarm1.databinding.ActivitySettingsBinding;
+
+import java.io.Serializable;
 
 public class SettingsActivity extends AppCompatActivity implements AdapterView.OnItemSelectedListener {
 ActivitySettingsBinding binding;
@@ -25,6 +31,10 @@ ActivitySettingsBinding binding;
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
+
+        //Put this in if not seeing status bar
+        // getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+
         setContentView(binding.getRoot());
         SharedPreferences sharedPref = getSharedPreferences("MyPrefs", Context.MODE_PRIVATE);
 
@@ -49,6 +59,45 @@ ActivitySettingsBinding binding;
                             //,Manifest.permission.ACCESS_BACKGROUND_LOCATION
                     });
                 }*/
+            }
+        });
+        binding.F2CS.setChecked(sharedPref.getBoolean("UseC",false));
+        final boolean previousState = binding.F2CS.isChecked();
+        binding.F2CS.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            boolean flag = false;
+
+            @Override
+            public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
+                if (!flag) {
+                    new AlertDialog.Builder(SettingsActivity.this)
+                            .setMessage("This will delete all existing Alarms.\nAre you sure?")
+                            .setPositiveButton("Yes", (dialog, which) -> {
+                                // User has confirmed, toggle F/C and delete alarms
+                                sharedPref.edit().putBoolean("UseC", b).apply();
+                                MainDB Database = null;
+                                try {
+                                    //executor, Observable, Coroutine
+                                    Database = Room.databaseBuilder(getApplicationContext(), MainDB.class, "userAlarms")
+                                            .allowMainThreadQueries()
+                                            .build();
+                                } catch (Exception FailedToBuild) {
+                                    //return false;
+                                }
+                                assert Database != null;
+                                Database.listDAO().deleteAllAlarms(); //delete all existing alarms
+                            })
+                            .setNegativeButton("No", (dialog, which) -> {
+                                flag = true;
+                                binding.F2CS.setChecked(previousState);
+                                flag = false;
+                            })
+                            .setOnCancelListener(dialog -> {
+                                flag = true;
+                                binding.F2CS.setChecked(previousState);
+                                flag = false;
+                            })
+                            .show();
+                }
             }
         });
         Spinner spinW = (Spinner) findViewById(R.id.spinnerW);
@@ -89,6 +138,12 @@ ActivitySettingsBinding binding;
 
             }
         });*/
+        binding.backButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                SettingsActivity.super.finish();
+            }
+        });
 
     }
     @Override

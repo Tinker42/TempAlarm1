@@ -1,7 +1,9 @@
 package com.ata.tempalarm1;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.view.View;
@@ -30,6 +32,12 @@ public class AlarmInputActivity extends AppCompatActivity {
 
         binding = ActivityAlarmInputBinding.inflate(getLayoutInflater());
 
+        //Put this in if not seeing status bar
+        // getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+
+        SharedPreferences sharedPref = getApplicationContext().getSharedPreferences("MyPrefs", Context.MODE_PRIVATE);
+        binding.symbolView.setText((sharedPref.getBoolean("UseC", false) ? "℃" : "℉"));
+
         setContentView(binding.getRoot());
 
         binding.saveToDB.setOnClickListener(new View.OnClickListener() {
@@ -50,6 +58,14 @@ public class AlarmInputActivity extends AppCompatActivity {
                 finish();//go back to main
             }
         });
+
+        binding.backButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                AlarmInputActivity.super.finish();
+            }
+        });
+
     }
 
     @Override
