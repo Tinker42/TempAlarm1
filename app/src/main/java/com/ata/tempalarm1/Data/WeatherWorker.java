@@ -39,6 +39,10 @@ public class WeatherWorker extends Worker {
         return (((milit-(milit%100))*36000)+((milit%100)*60000));
     }
 
+    static double f2c(double f) {
+        return (Math.round(((f - 32) * 5.0 / 9.0) * 10.0) / 10.0);
+    }
+
     static {
         System.loadLibrary("api-keys");
     }
@@ -93,6 +97,8 @@ public class WeatherWorker extends Worker {
             e.printStackTrace();
         }*/
         Log.d(WEATHWORK, "LocationGot UseGPS: "+sharedPref.getBoolean("UseGPS", false) );
+        Log.d(WEATHWORK, "LocationGot UseC: "+ sharedPref.getBoolean("UseC", false) + "->" + (sharedPref.getBoolean("UseC", false) ? "℃" : "℉") );
+        boolean UseC = sharedPref.getBoolean("UseC", false);
         if (!sharedPref.getBoolean("UseGPS", false)) {
             /*try {
                 Thread.sleep(2);
@@ -157,8 +163,8 @@ public class WeatherWorker extends Worker {
 
 
             Log.d(WEATHWORK, "CurrTime C: HHmm: "+ LocalDateTime.now().format(DateTimeFormatter.ofPattern("HHmm")) );
-            Log.d(WEATHWORK, "CurrTime W: HHmm: "+ sharedPref.getInt("WakeTime",1000) );
-            Log.d(WEATHWORK, "CurrTime S: HHmm: "+ sharedPref.getInt("SleepTime",2000) );
+            Log.d(WEATHWORK, "CurrTime Wake: HHmm: "+ sharedPref.getInt("WakeTime",1000) );
+            Log.d(WEATHWORK, "CurrTime Sleep: HHmm: "+ sharedPref.getInt("SleepTime",2000) );
 
             int currTime= Integer.parseInt(LocalDateTime.now().format(DateTimeFormatter.ofPattern("HHmm")));
             int wakeTime= sharedPref.getInt("WakeTime",1000);
@@ -166,6 +172,7 @@ public class WeatherWorker extends Worker {
             int waitTime=0;
 
             if( currTime < wakeTime || currTime > sleepTime){
+                Log.d(WEATHWORK, "We are in a sleep period.");
 
                 //Log.d(WEATHWORK, "CurrTime Wms: "+ (milToMS(wakeTime)) );
                 //Log.d(WEATHWORK, "CurrTime Cms: "+ (milToMS(currTime)) );
@@ -183,7 +190,7 @@ public class WeatherWorker extends Worker {
                 //Log.d(WEATHWORK, "CurrTime WTmin: "+ ((waitTime/60000)%60) );
                 //Log.d(WEATHWORK, "CurrTime WTh: "+ ((waitTime/60000-((waitTime/60000)%60))/.6) );
                 //Log.d(WEATHWORK, "CurrTime M: HHmm: "+ (wakeTime) );
-                Log.d(WEATHWORK, "CurrTime A: HHmm: "+ ( (waitTime/60000-((waitTime/60000)%60))/.6+(waitTime/60000)%60 ) );
+                Log.d(WEATHWORK, "CurrTime Alarm: HHmm: "+ ( (waitTime/60000-((waitTime/60000)%60))/.6+(waitTime/60000)%60 ) );
                 Thread.sleep( waitTime );
             }
 
@@ -224,8 +231,14 @@ public class WeatherWorker extends Worker {
                 Log.d(WEATHWORK, "CurrTemp: "+currTemp);
 
                 //save currTemp to sharedPref as "LastTemp"
-                sharedPref.edit().putString("LastTemp", Double.toString(currTemp)).apply();
-
+                if (UseC) {
+                    sharedPref.edit().putString("LastTemp", (Double.toString(f2c(currTemp))+"℃")).apply();
+                    Log.d(WEATHWORK, "LastTemp: "+f2c(currTemp)+"℃");
+                }
+                else {
+                    sharedPref.edit().putString("LastTemp", (Double.toString(currTemp)+"℉")).apply();
+                    Log.d(WEATHWORK, "LastTemp: "+currTemp+"℉");
+                }
 
                 // Here 2 Start
                 // This code shows how to get the application context database
@@ -278,7 +291,12 @@ public class WeatherWorker extends Worker {
                             //swap those of HOL 0 below to 1
                             if(!extremeHighFlipped) {//is highest temp already seen
                                 extremeHighFlipped = true;
-                                alarmText = "The current Temperature of "+currTemp+"℉ has exceeded your monitored Temp of "+alarmTemp+"℉";// "+LastTime;
+                                if (UseC) {
+                                    alarmText = "The current Temperature of "+f2c(currTemp)+"℃ has exceeded your monitored Temp of "+alarmTemp+"℃";// "+LastTime;
+                                }
+                                else {
+                                    alarmText = "The current Temperature of "+currTemp+"℉ has exceeded your monitored Temp of "+alarmTemp+"℉";// "+LastTime;
+                                }
                             }
                         }
                     }else{
@@ -287,7 +305,13 @@ public class WeatherWorker extends Worker {
                             alarm.setHighOrLow(0);
                             Log.d(WEATHWORK, "Alarm - Temp: "+alarmTemp+" | FLIPPED TO : "+alarm.getHighOrLow());
                             //swap those of HOL 1 above to 0
-                            alarmText = "The current Temperature of "+currTemp+"℉ has fallen below your monitored Temp of "+alarmTemp+"℉";
+                            
+                            if (UseC) {
+                               alarmText = "The current Temperature of "+f2c(currTemp)+"℃ has fallen below your monitored Temp of "+alarmTemp+"℃";
+                            }
+                            else {
+                                alarmText = "The current Temperature of "+currTemp+"℉ has fallen below your monitored Temp of "+alarmTemp+"℉";
+                            }
                         }
                     }
                 }

@@ -211,7 +211,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        Log.e("pre1", mainViewModel.getListOfAlarms().toString());
+        // Log.e("pre1", mainViewModel.getListOfAlarms().toString());
         Constraints constraint = new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();//set a constraint to be sure the device is connected to a network
         PeriodicWorkRequest periodicWorkRequest = new PeriodicWorkRequest.Builder(WeatherWorker.class,
                 15/* technically tied to specific phone's power management service 10/15 min, variable later*/, TimeUnit.MINUTES).addTag("MainActivity")

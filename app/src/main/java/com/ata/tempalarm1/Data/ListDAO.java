@@ -20,6 +20,9 @@ public interface ListDAO {
     @Delete
     void Delete(Alarm alarm);
 
+    @Query("DELETE FROM Alarm")
+    void deleteAllAlarms();
+
     @Query("SELECT * FROM Alarm ORDER BY high_or_low ASC,temperature DESC")//returns list of Alarms sorted from high to low
     LiveData<List<Alarm>> getAllAlarms();
 

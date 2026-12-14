@@ -1,6 +1,7 @@
 package com.ata.tempalarm1;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,7 +37,9 @@ public class MainAdapter extends RecyclerView.Adapter<MainAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         holder.getTextViewCount().setText( Integer.toString(position + 1) + ": " );
-        holder.getTextView().setText( Integer.toString(DataSet.get(position).getTemperature()) + "℉" );
+        SharedPreferences sharedPref = holder.itemView.getContext().getSharedPreferences("MyPrefs", Context.MODE_PRIVATE);
+        holder.getTextView().setText( Integer.toString(DataSet.get(position).getTemperature()) + (sharedPref.getBoolean("UseC", false) ? "℃" : "℉"));
+
         if (DataSet.get(position).getHighOrLow() == 0){
             holder.getTextViewH0C1().setText( "Hotter" );
         }else{

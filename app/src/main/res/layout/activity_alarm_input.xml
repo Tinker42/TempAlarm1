@@ -144,7 +144,6 @@
 
         android:text="Check if: Hotter"
         android:textSize="14dp"
-        android:textColor="@color/black"
 
         app:layout_constraintTop_toTopOf="@id/H2CS"
         android:layout_marginEnd="10dp"
