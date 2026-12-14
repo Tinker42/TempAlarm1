@@ -150,7 +150,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
 
-        android:text="Celcius (°C)"
+        android:text="Celsius (°C)"
         android:textColor="@color/teal_700"
         android:textSize="14dp"
 

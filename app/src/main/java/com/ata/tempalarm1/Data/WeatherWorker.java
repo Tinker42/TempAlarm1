@@ -196,11 +196,11 @@ public class WeatherWorker extends Worker {
 
 //            Log.e("CurrTime", "P" );
 //
-//            try {
-//                Thread.sleep(2048);
-//            } catch (InterruptedException e) {
-//                e.printStackTrace();
-//            }
+            try {
+                Thread.sleep(2048);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
             if (call[0] == null) {
                 Log.e(WEATHWORK, "API call is null");
                 return Result.failure();

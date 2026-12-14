@@ -295,7 +295,13 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
 
         SharedPreferences sharedPref = getSharedPreferences("MyPrefs", Context.MODE_PRIVATE);
-        binding.zipText.setText(Integer.toString(sharedPref.getInt("Zipcode",95928)));
+       if (sharedPref.getBoolean("UseGPS",false)) {
+           binding.zipText.setText("GPS");
+       }
+       else {
+           binding.zipText.setText(sharedPref.getString("Zipcode","95928"));
+       }
+        // binding.zipText.setText(sharedPref.getString("Zipcode","95928"));
         binding.lastTempValue.setText(sharedPref.getString("LastTemp","?"));
 
         mainViewModel.getListOfAlarms().observe(this, alarms ->{
